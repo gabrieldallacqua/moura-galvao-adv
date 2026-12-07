@@ -1,0 +1,17 @@
+{
+  "nome": "Moura & Galvão - Advocacia",
+  "cidade": "Valinhos - SP",
+  "endereco": "R. Lázara da Cruz Barbosa, 281 - Sl 07 - Vila Nova, Valinhos - SP, 13271-240",
+  "horario": "Segunda a Sexta, 09:00 às 17:30",
+  "whatsapp": "5519999026687",
+  "telefoneExibicao": "(19) 99902-6687",
+  "tema": {
+    "fundo": "#f4f2ed",
+    "superficie": "#ffffff",
+    "texto": "#1c2229",
+    "textoSuave": "#58626e",
+    "destaque": "#2c4c6e",
+    "destaqueHover": "#1e3650",
+    "borda": "#dcd7ce"
+  }
+}
