@@ -1,21 +1,9 @@
-const fs = require('fs');
 const path = require('path');
 const express = require('express');
+const escritorioConfig = require('./config/escritorio.json');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-
-const configPath = path.join(__dirname, 'config', 'escritorio.json');
-const escritorioConfig = JSON.parse(fs.readFileSync(configPath, 'utf8'));
-const leadsDir = path.join(__dirname, 'data');
-const leadsFile = path.join(leadsDir, 'leads.json');
-
-if (!fs.existsSync(leadsDir)) {
-  fs.mkdirSync(leadsDir, { recursive: true });
-}
-if (!fs.existsSync(leadsFile)) {
-  fs.writeFileSync(leadsFile, '[]', 'utf8');
-}
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -34,7 +22,7 @@ app.get('/api/config', (req, res) => {
 
 app.post('/api/contato', (req, res) => {
   try {
-    const { nome, telefone, assunto, mensagem } = req.body;
+    const { nome, telefone, assunto, mensagem } = req.body || {};
 
     if (!nome || typeof nome !== 'string' || nome.trim().length < 3) {
       return res.status(400).json({
@@ -43,7 +31,7 @@ app.post('/api/contato', (req, res) => {
       });
     }
 
-    const digitos = telefone ? telefone.replace(/\D/g, '') : '';
+    const digitos = telefone ? String(telefone).replace(/\D/g, '') : '';
     if (digitos.length < 10) {
       return res.status(400).json({
         ok: false,
@@ -61,15 +49,11 @@ app.post('/api/contato', (req, res) => {
     const registro = {
       id: `MG-${Date.now()}`,
       nome: nome.trim(),
-      telefone: telefone.trim(),
+      telefone: String(telefone).trim(),
       assunto: assunto.trim(),
-      mensagem: mensagem ? mensagem.trim() : '',
+      mensagem: mensagem ? String(mensagem).trim() : '',
       criadoEm: new Date().toISOString()
     };
-
-    const listaAtual = JSON.parse(fs.readFileSync(leadsFile, 'utf8'));
-    listaAtual.push(registro);
-    fs.writeFileSync(leadsFile, JSON.stringify(listaAtual, null, 2), 'utf8');
 
     const linhas = [
       `Olá, equipe ${escritorioConfig.nome}.`,
@@ -86,7 +70,7 @@ app.post('/api/contato', (req, res) => {
     return res.status(200).json({
       ok: true,
       id: registro.id,
-      mensagem: 'Registro salvo. Abrindo conversa no WhatsApp do escritório.',
+      mensagem: 'Solicitação pronta. Abrindo conversa no WhatsApp do escritório.',
       whatsappUrl
     });
   } catch (err) {
@@ -98,6 +82,10 @@ app.post('/api/contato', (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
-  console.log(`Servidor ativo em http://localhost:${PORT}`);
-});
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Servidor ativo em http://localhost:${PORT}`);
+  });
+}
+
+module.exports = app;
